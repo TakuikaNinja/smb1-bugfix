@@ -12,25 +12,26 @@
 
 Start:
 		sei												; ignore IRQs
-		cld												; disable decimal mode (for 6502 compatibility)
-		ldx #%01000000									; 4-step sequence mode, interrupt inhibit
-		stx JOYPAD_PORT2								; $4017 write = APU Frame Counter
-		lda #%00010000									; no NMI, 8x8 sprites, BG pattern table = $1000, 0 elsewhere
-		sta PPU_CTRL_REG1								; init PPU control register 1
-		
+		cld												; disable decimal mode (for 6502 compatibility)						
 		ldx #$ff										; reset stack pointer
 		txs
+		stx JOYPAD_PORT2								; 5-step sequence mode, interrupt inhibit
 		inx												; now X = 0
+		stx PPU_CTRL_REG1								; init PPU control register 1
+		stx PPU_CTRL_REG2								; and PPU control register 2
 		stx SND_DELTA_REG								; disable DMC IRQs
-		
-		lda #%00000110									; disable NMIs
-		sta PPU_CTRL_REG2								; and turn off clipping for OAM and background
 
 		bit PPU_STATUS									; clear vblank flag as it is unknown after reset
 
 VBlank1:
 		bit PPU_STATUS									; wait a frame
 		bpl VBlank1										; once this terminates, do warm boot check
+
+		txa
+StackInitLoop:
+		sta $0100,x										; fully init stack page
+		inx
+		bne StackInitLoop
 
 		ldy #ColdBootOffset								; load default cold boot pointer
 		ldx #$05										; this is where we check for a warm boot
@@ -568,7 +569,7 @@ SelectBLogic:
 		lda #$10										; otherwise reset select button timer
 		sta SelectTimer
 		
-		cpy #$01										; was the B button pressed earlier? if so, branch
+		dey												; was the B button pressed earlier? if so, branch
 		beq IncWorldSel									; note this will not be run if world selection is disabled
 		
 		lda NumberOfPlayers								; if no, must have been the select button, therefore
