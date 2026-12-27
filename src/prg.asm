@@ -15,13 +15,10 @@ Start:
 		and #$f7										; and set for vertical mirroring
 		sta FDS_CTRL_REG
 
-		ldx #$00
-		txa
+		lda #$00
+		ldx #$04										; skip BIOS stack variables at $0100-$0103
 StackInitLoop:
-		cpx #$04										; skip BIOS stack variables at $0100-$0103
-		bcc +
 		sta $0100,x										; fully init stack page
-+
 		inx
 		bne StackInitLoop
 
