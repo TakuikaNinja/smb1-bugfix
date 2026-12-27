@@ -15,6 +15,16 @@ Start:
 		and #$f7										; and set for vertical mirroring
 		sta FDS_CTRL_REG
 
+		ldx #$00
+		txa
+StackInitLoop:
+		cpx #$04										; skip BIOS stack variables at $0100-$0103
+		bcc +
+		sta $0100,x										; fully init stack page
++
+		inx
+		bne StackInitLoop
+
 		ldy #ColdBootOffset								; load default cold boot pointer
 		ldx #$05										; this is where we check for a warm boot
 
@@ -547,7 +557,7 @@ SelectBLogic:
 		lda #$10										; otherwise reset select button timer
 		sta SelectTimer
 		
-		cpy #$01										; was the B button pressed earlier? if so, branch
+		dey												; was the B button pressed earlier? if so, branch
 		beq IncWorldSel									; note this will not be run if world selection is disabled
 		
 		lda NumberOfPlayers								; if no, must have been the select button, therefore

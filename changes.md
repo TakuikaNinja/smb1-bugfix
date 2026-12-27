@@ -40,6 +40,7 @@ Changes marked with '+' are new additions/contributions that were not part of Ri
 - [x] Lakitus now throw their spinies as originally intended.
 + [x] The initial number of lives is now set to 5 like in later entries, to compensate for the difficulty change.
 + [x] Warm start detection & continue functions now check ContinueWorld & WorldSelectEnableFlag for valid values. (no more glitch worlds)
++ [x] The stack page is now always fully initialized on startup. (sorry, cart swappers)
 - [x] Falling while crouching now keeps your sprite crouched. Additionally, the down input now nullifies left/right inputs while crouching on the ground.
 - [x] While underwater, crouching no longer messes up the hitbox.
 - [x] Small Mario's walking animation now flows better.
